@@ -46,4 +46,4 @@ If there are changes to the `context.json` or the URIs for the profile/examples,
 
 ## Requirements files
 
-Add new dependencies to `requirements.in` in the root of the repo. Run `python -m piptools compile` to regenerate `requirements.txt` (add `--upgrade` to force-upgrade all dependencies)
+Add new dependencies to `requirements.in`. Run `python -m piptools compile` to regenerate `requirements.txt` (add `--upgrade` to force-upgrade all dependencies)
