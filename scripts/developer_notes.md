@@ -4,7 +4,7 @@ These notes are relevant to the GitHub repository for the profile: https://githu
 
 ## Code
 
-To run the scripts you must install the requirements listed in `requirements.txt`.
+To run the scripts you must install the requirements listed in `requirements.txt` (see [Requirements files](#requirements-files)).
 
 The scripts use [`roc-validator`](https://github.com/crs4/rocrate-validator) to automatically run validation against the specification when generating RO-Crates. This should tell you if you did anything wrong according to the base spec (but does not mean that everything is definitely correct - e.g. it is possible to link things incorrectly and still pass validation).
 
@@ -43,3 +43,7 @@ If there are changes to the `context.json` or the URIs for the profile/examples,
 * Assembled genome (example accession GCA_964187845.1):
     * https://www.ebi.ac.uk/ena/browser/ (preferred)
     * https://www.ncbi.nlm.nih.gov/datasets/genome/
+
+## Requirements files
+
+Add new dependencies to `requirements.in` in the root of the repo. Run `python -m piptools compile` to regenerate `requirements.txt` (add `--upgrade` to force-upgrade all dependencies)
