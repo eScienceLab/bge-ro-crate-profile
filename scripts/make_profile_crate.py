@@ -1,6 +1,17 @@
-from rocratepcc import *
+from rocratepcc import (
+    Author,
+    Example,
+    License,
+    Profile,
+    RootDataEntity,
+    Specification,
+    TextualResource,
+    UsedType,
+)
+from rocratepcc.py.main import Organization
 from utils import validate_crate
 import json
+from arctrl.rocrate import LDNode
 
 
 def load_types_from_context_file(context_file: str) -> list[UsedType]:
@@ -34,6 +45,21 @@ authors = [
     Author(orcid="0000-0001-9254-7318", name="Rutger Vos"),
 ]
 
+# list funding projects or organizations
+funders = [
+    Organization(
+        name="Biodiversity Genomics Europe", url="https://doi.org/10.3030/101059492"
+    ),
+    Organization(
+        name="Biodiversity Genomics Europe plus",
+        url="https://doi.org/10.3030/101289347",
+    ),
+]
+# optional - set higher-level funders where relevant. For Horizon Europe projects this is the EU
+eu = Organization(name="European Union", url="https://european-union.europa.eu/")
+for f in funders:
+    f.SetProperty("http://schema.org/funder", eu)
+
 keywords = [
     "biodiversity",
     "genomics",
@@ -43,7 +69,7 @@ keywords = [
 ]
 
 # Identifier of the root data entity of the profile, if url not applicable then use "./"
-id = f"https://esciencelab.org.uk/bge-ro-crate-profile/{version}/bge-profile"  # TODO w3id
+id = f"https://w3id.org/ro/bg-crate/{version}"
 
 # Name of the profile
 name = "Biodiversity Genomics RO-Crate Profile"
@@ -78,7 +104,7 @@ specifications = [
     ),
 ]
 
-examples = [
+example_genome = [
     TextualResource(
         name="Genome example - Culex laticinctus (RO-Crate JSON-LD)",
         # description="Example genome assembly provenance for Culex laticinctus. For demo purposes only; may not represent the true provenance of this genome.",
@@ -91,6 +117,8 @@ examples = [
         file_path=f"https://esciencelab.org.uk/bge-ro-crate-profile/{version}/example-bge-crate-genome/ro-crate-preview.html",
         encoding_format="text/html",
     ),
+]
+example_barcode = [
     TextualResource(
         name="Barcode example - BOLD Process ID MHMXN361-07 (RO-Crate JSON-LD)",
         # description="Example barcode provenance built using metadata retrieved from BOLD for the Process ID MHMXN361-07. For demo purposes only; may not represent the true provenance of this genome.",
@@ -108,7 +136,8 @@ examples = [
 # List of all the resource descriptors. Here, only the specification is given. Other possible types
 resourceDescriptors = [
     Specification(specifications),
-    Example(examples),
+    Example(example_genome, id="#example-genome"),
+    Example(example_barcode, id="#example-barcode"),
     # Guidance()
     # Constraint()
 ]
@@ -126,25 +155,21 @@ rootEntity = RootDataEntity(
     version=version,
 )
 
+rootEntity.SetProperty("http://schema.org/funder", funders)
+
 # Profile entity
-profile = Profile(rootEntity, license=license_metadata)
+profile = Profile(
+    rootEntity, license=license_metadata, ro_crate_spec="https://w3id.org/ro/crate/1.3"
+)
 
 # Convert the profile to a JSON-LD string
 string = profile.ToROCrateJsonString(spaces=2)
 
-# override the base RO-Crate version
-# the profile crate itself is valid under 1.2 but needs 1.3 for `isProfileOf`,
-# so just change it throughout to be consistent
+# override the base RO-Crate context version
+# due to upstream weirdness in ROCratePCC
 # can be removed when https://github.com/nfdi4plants/ROCratePCC/issues/4 is complete
 string = string.replace(
-    "https://w3id.org/ro/crate/1.2", "https://w3id.org/ro/crate/1.3"
-)
-
-# fix the base RO-Crate conformsTo reference
-# can be removed when https://github.com/nfdi4plants/ROCratePCC/issues/2 is complete
-string = string.replace(
-    '"conformsTo": "https://w3id.org/ro/crate/1.3"',
-    '"conformsTo": {"@id": "https://w3id.org/ro/crate/1.3"}',
+    "https://w3id.org/ro/crate/1.2/context", "https://w3id.org/ro/crate/1.3/context"
 )
 
 # Write the string to a file "ro-crate-metadata.json"
